@@ -1,7 +1,9 @@
-
 # Raw and processed datasets
 data/raw/
 data/processed/
+
+# Real-world evaluation images and labels (review before any sharing)
+data/real_world_battery_test/
 
 # Trained model weights
 models/
@@ -11,8 +13,12 @@ models/
 *.keras
 
 # Training outputs and generated images
+training_runs/
 results/
 runs/
+
+# Final submission media and packaged deliverables
+Submission/
 
 # Python cache and virtual environments
 __pycache__/
