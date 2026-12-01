@@ -5,7 +5,7 @@ GENERAL_CLASSES = {
 }
 
 BATTERY_CLASSES = {
-    0: 'cylindrical', 1: 'pouch', 2: 'prismatic'
+    0: 'cylindric', 1: 'pouch', 2: 'prismatic'
 }
 
 RECYCLING_MATERIALS = {'plastic', 'paper', 'cardboard', 'metal', 'glass'}
