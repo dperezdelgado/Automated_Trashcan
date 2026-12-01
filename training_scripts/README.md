@@ -39,6 +39,23 @@ py -3.14 .\training_scripts\train_recybat24_swim3_hardnegatives.py
 py -3.14 .\training_scripts\train_recybat24_experiment6.py
 ```
 
+## Recorded experiment history
+
+The battery-model development path is recorded in the following output folders:
+
+| Order | Training output folder | Initialization / training data | Role in development |
+|---:|---|---|---|
+| 1 | `recybat24_battery_100ep` | YOLO26n; `recybat24_yolo` | Initial three-form battery detector |
+| 2 | `recybat24_hardnegatives_100ep` | Previous run's `best.pt`; `recybat24_hardnegatives` | Fine-tuning with hard-negative examples |
+| 3 | `recybat24_swim3_hardnegatives_100ep` | Previous run's `best.pt`; `recybat24_swim3_hardnegatives` | Further fine-tuning with RecyBat24/SWiM3 hard negatives |
+| 4 | `recybat24_experiment6_corrected_100ep` | Previous run's `best.pt`; `recybat24_swim3_hardnegatives_corrected` | Corrected final battery-confirmation run used by the application |
+
+The final battery dataset configuration defines three classes in this order: `cylindric`, `pouch`, and `prismatic`. The application maps the same class IDs and names.
+
+The general waste application checkpoint comes from `synwastenet_baseline_100ep`. A separate `synwastenet_taco_100ep` run explored a SynWasteNet + TACO combination; it is an experiment and is not the general detector currently loaded by the application.
+
+The sequence above describes the recorded training lineage, not a claim that every experiment improved every metric. The validation results for the two currently selected checkpoints are summarized in the repository's main [README](../README.md). The run folders, checkpoints, datasets, and generated plots remain local and are not committed here.
+
 ## Experiment
 
 `experiments/train_synwastenet_taco.py` records a separate SynWasteNet + TACO combined-dataset experiment. It is not the general model checkpoint currently referenced by the application.
