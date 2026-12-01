@@ -1,116 +1,90 @@
-# Automated\_Trashcan
+# Smart Trashcan AI
 
-An Automated Trashcan System IDEA to help improve safety and efficiency of trash/recycling processing. Uses YOLO for object detection and a CNN. Its main purpose is to prevent hazardous items from ever reaching trash compaction.
+A computer-vision prototype that identifies waste items and recommends a disposal destination, with conservative handling for uncertain detections and battery-related safety cases.
 
+> **Project status:** Ongoing academic project update. This repository documents the current implementation; it is not a claim that the system is production-ready or physically automated.
 
+## What is implemented
 
-# Smart Trash Can AI — Project Status
+The application uses two YOLO object-detection models and a Python decision engine:
 
-## Project goal
+1. **General waste detector** identifies waste items using the trained SynWasteNet-based model.
+2. **Battery detector** provides a dedicated confirmation step for battery candidates.
+3. **Decision engine** combines the detections and confidence/uncertainty rules to select a destination or request manual review.
+4. **Streamlit interface** provides the current demonstration application, including live-camera support.
 
-Build a research prototype for an automated trash can that uses computer vision to identify discarded items and choose a disposal action. The design is intended to reflect a possible real-world system, including unknown items, safety-related exceptions, and a configurable disposal policy.
+The battery model is used to confirm a battery candidate from the general detector. A battery is routed to Battery Collection only when the dedicated model confirms it. Uncertain or conflicting results go to Manual Review. E-waste is not automatically treated as a battery.
 
-The current plan separates three concerns:
+## Disposal destinations
 
-1. **Object detection (YOLO):** locate and identify visible objects.
-2. **Material classification (CNN):** estimate a visible item's material where the image supports that judgment.
-3. **Control-flow / sorting policy:** combine identity, material, confidence, safety flags, and local disposal rules to select an action or decline to sort.
+| Destination | Current routing |
+|---|---|
+| Recycling | Plastic, paper, cardboard, metal, and glass |
+| Trash | Organic, e-waste, cloth, and other waste |
+| Battery Collection | Batteries confirmed by the dedicated battery detector |
+| Manual Review | Uncertain, low-confidence, or conflicting results |
 
-A camera alone cannot reliably detect every hidden hazard or determine every composite material. A real implementation may need user prompts, additional sensors, and conservative fallback behavior.
+These are the project's current prototype rules. Actual recycling acceptance varies by municipality and facility; the destination mapping must be configured for the location where a real system would operate.
 
-## Current environment and project location
+## Model training
 
-* Development environment: Windows PowerShell.
-* Python launcher reports Python 3.14.7.
-* GPU available: laptop NVIDIA RTX 4070 (training setup planned; not yet verified in this project).
-* Project root used in recent commands: `C:\\\\School\\\\AI\\\\Automated\\\_Trashcan`
-* TACO annotation folder: `data\\\\raw\\\\taco\\\\TACO\\\\data\\\\`
-* Original annotation file: `data\\\\raw\\\\taco\\\\TACO\\\\data\\\\annotations.json`
+The current application references these trained checkpoints:
 
-The actual folder structure should be confirmed before running scripts from another machine or a different project checkout.
+| Role | Checkpoint |
+|---|---|
+| General waste | `training_runs/synwastenet_baseline_100ep/weights/best.pt` |
+| Battery confirmation | `training_runs/recybat24_experiment6_corrected_100ep/weights/best.pt` |
 
-## Data acquired so far: TACO
+The general model was initialized from `yolo26n.pt` and trained for 100 epochs at 640px image size, batch size 8, using the SynWasteNet verified split.
 
-The local `annotations.json` inspection returned:
+The battery model was fine-tuned for a further 100 epochs at 640px image size, batch size 8, using the corrected RecyBat24/SWiM3 hard-negative dataset. Its three classes are `cylindric`, `pouch`, and `prismatic`.
 
-* **1,500 images listed**
-* **4,784 object annotations**
-* **60 source categories**
+The checkpoints are not included in this repository at this stage. See [DATASETS.md](DATASETS.md) for dataset provenance and redistribution notes.
 
-The category-count report was saved as `category\\\_counts.txt`. The complete master taxonomy was generated as `data\\\\manifests\\\\taco\\\_master\\\_taxonomy.csv`.
+## Application structure
 
-TACO contains fine-grained litter categories such as cigarette, unlabeled litter, plastic film, clear plastic bottle, other plastic, plastic wrapper, drink can, plastic bottle cap, plastic straw, broken glass, glass bottle, disposable plastic cup, paper, cartons, bags, containers, and battery.
+| Path | Purpose |
+|---|---|
+| `app/app.py` | Streamlit application entry point |
+| `app/decision_engine.py` | Waste-routing and safety decision logic |
+| `app/live_camera.py` | Camera capture/integration |
+| `app/test_decision_engine.py` | Decision-engine tests |
 
-Important counts observed in the report:
+Training scripts and dataset preparation utilities are maintained separately in the project tree. Dataset archives, generated training runs, and submission media should not be committed to Git.
 
-* Cigarette: 667 annotations
-* Unlabeled litter: 517
-* Plastic film: 451
-* Clear plastic bottle: 285
-* Other plastic: 273
-* Other plastic wrapper: 260
-* Drink can: 229
-* Plastic bottle cap: 209
-* Plastic straw: 157
-* Broken glass: 138
-* Glass bottle: 104
-* Disposable plastic cup: 104
-* Battery: 2
-* Tupperware: 4
-* Other plastic cup: 2
-* Food waste: 8
+## Requirements and setup
 
-Counts are annotations, not unique objects or unique images. They do not by themselves establish class balance, label correctness, or model performance.
+The development environment used Python 3.14.7, Streamlit 1.67.0, Ultralytics 8.4.129, PyTorch 2.13.0+cu132, Torchvision 0.28.0+cu132, OpenCV 5.0.0.93, NumPy 2.5.4, and Pillow 13.0.0.
 
-## Scripts and artifacts created
+Package compatibility can vary by operating system, Python version, and CUDA configuration. Install PyTorch and Torchvision using the official PyTorch installation selector for your system, then install the remaining project dependencies.
 
-* `scripts\\\\build\\\_class\\\_mapping.py`  
-Generates a provisional master taxonomy from TACO's category list and annotations.
-* `data\\\\manifests\\\\taco\\\_master\\\_taxonomy.csv`  
-Contains 60 source categories and columns for source category ID/name, proposed object identity, provisional material, handling flag, annotation count, readiness status, and notes.
-* `scripts\\\\make\\\_taco\\\_review\\\_sheet.py`  
-Creates `results\\\\taco\\\_category\\\_review.jpg`, a first-pass contact sheet with one selected annotated example per category where available.
-* `results\\\\taco\\\_category\\\_review.jpg`  
-Visual review aid. It is not a complete annotation audit. The same source image can appear for more than one category, and the first selected annotation is not necessarily representative of the whole category.
-* `data\\\\manifests\\\\taco\\\_class\\\_mapping.csv`  
-An earlier, more limited draft mapping. Prefer the newer `taco\\\_master\\\_taxonomy.csv` as the working inventory, and do not use either file as final training labels without review.
+From the repository root, after placing the two compatible model checkpoints at the paths listed above:
 
-## Decisions made so far
+```powershell
+py -3.14 -m pip install -r requirements.txt
+py -3.14 -m streamlit run .\app\app.py
+```
 
-1. Preserve all 60 TACO source categories in the master inventory rather than deleting rare categories.
-2. Keep **object identity**, **material**, **hazard/handling**, and **disposal action** as separate concepts.
-3. Treat material assignments as provisional until sample images and source annotations are reviewed.
-4. Do not automatically map `Unlabeled litter` to a known material or object class.
-5. TACO has only two battery annotations in this local report, so it is insufficient by itself for a reliable battery detector. Battery/e-waste and other safety-critical categories need additional data and careful evaluation.
-6. The disposal controller should support uncertain/unknown items, request another view when feasible, and route to a safe hold/reject/manual-review path when it cannot make a defensible decision.
-7. Disposal rules must be configurable for the target location; material classification alone does not determine whether an item is accepted for recycling.
+Run the decision-engine tests with:
 
-## Important corrections / unresolved issues
+```powershell
+py -3.14 .\app\test_decision_engine.py
+```
 
-* **No YOLO conversion has been run yet.** The proposed shortlist is not a final class list.
-* **No train/validation/test split has been created yet.**
-* **No model has been trained or evaluated yet.**
-* The current material mappings are provisional and may be wrong for composite packaging or visually ambiguous items.
-* The first contact sheet shows only one selected example per category; it cannot prove that every annotation in a class is correct.
-* Before splitting, inspect source image paths and annotation validity. Group related images and ensure images/crops from the same source do not cross data splits.
-* Check each dataset's license and attribution requirements before use or redistribution. Public download does not automatically mean unrestricted reuse.
-* Python 3.14.7 is installed. Before choosing training dependencies, verify that the intended PyTorch, Ultralytics, TensorFlow, and image-processing versions support the selected Python version. A separate compatible virtual environment may be preferable.
-* The planned YOLO class shortlist discussed so far is only a candidate. It should be revised after reviewing counts, visual examples, annotation quality, intended object identity, and safety requirements. Do not train on `Unlabeled litter` as if it were a known object class.
+The app expects the model checkpoint files at the relative paths described in the application configuration. If you use a different Python or package environment, verify compatibility before running the application.
 
-## Proposed next steps
+## Important limitations
 
-1. Audit the master taxonomy and representative images; correct questionable material assignments and define explicit handling flags.
-2. Inspect image paths, bounding boxes, category mappings, and duplicate/related images.
-3. Choose a versioned initial YOLO class set while preserving the full taxonomy for future expansion.
-4. Create a reproducible train/validation/test split before augmentation, with grouping to prevent leakage.
-5. Convert only approved categories to YOLO labels and validate the converted labels visually.
-6. Prepare a separate CNN material-classification dataset with verified labels and source-image provenance.
-7. Add supplemental battery/e-waste examples and build a real-world held-out test set.
-8. Implement and test the control-flow rules before treating any model prediction as an automatic disposal command.
+- This is a software prototype. Physical sorting is simulated; no motors, actuators, or mechanical sorting mechanism are controlled.
+- Model predictions depend on camera angle, lighting, occlusion, object condition, and the training data. A camera cannot reliably detect every hidden hazard or determine every composite material.
+- Battery confirmation is limited to the detector's learned battery-form classes and should not be treated as a guarantee that an item is safe.
+- Recycling rules differ by location. The current routing table is a prototype policy, not universal disposal guidance.
+- The project has not been established as a certified safety system or production-ready product.
 
-## Current status
+## Data and responsible use
 
-**Data inspection and preliminary taxonomy only.** The source TACO annotations have not been modified. No training labels, data splits, or trained models have been finalized.
+The project combines multiple third-party datasets and derived training sets. Their licenses and source-image terms are not interchangeable. Do not assume that public availability permits redistribution. The repository currently documents source and license-review status in [DATASETS.md](DATASETS.md); restricted or unverified images and derived data are intentionally not included.
 
+## Project status
 
-
+The application, decision engine, and model-training experiments have progressed beyond the original proposal. This repository is still being updated, and documentation, reproducibility, evaluation, and data-permission review remain ongoing.
