@@ -71,12 +71,34 @@ Training scripts and dataset preparation utilities are maintained separately in 
 
 The development environment used Python 3.14.7, Streamlit 1.67.0, Ultralytics 8.4.129, PyTorch 2.13.0+cu132, Torchvision 0.28.0+cu132, OpenCV 5.0.0.93, NumPy 2.5.4, and Pillow 13.0.0.
 
-Package compatibility can vary by operating system, Python version, and CUDA configuration. Install PyTorch and Torchvision using the official PyTorch installation selector for your system, then install the remaining project dependencies.
+### Installation order
 
-From the repository root, after placing the two compatible model checkpoints at the paths listed above:
+PyTorch and Torchvision are intentionally not pinned in `requirements.txt`. Their installation depends on the operating system, Python version, and whether the machine uses CPU-only execution or a supported CUDA configuration.
+
+1. Create and activate a Python environment. The commands below use the project's Python 3.14 development environment.
+2. Install a compatible PyTorch and Torchvision pair using the [official PyTorch installation selector](https://pytorch.org/get-started/locally/). Select the options matching your system and run the command it provides.
+3. From the repository root, install the remaining project dependencies:
 
 ```powershell
 py -3.14 -m pip install -r requirements.txt
+```
+
+4. Verify that the core packages import and check whether CUDA is available:
+
+```powershell
+py -3.14 -c "import torch, torchvision, cv2, numpy, streamlit, ultralytics; print('torch:', torch.__version__); print('torchvision:', torchvision.__version__); print('CUDA available:', torch.cuda.is_available())"
+```
+
+### Model checkpoints and launch
+
+The two trained model checkpoints are not included in this repository. Obtain the authorized checkpoint files separately and place them at these exact relative paths:
+
+- `training_runs/synwastenet_baseline_100ep/weights/best.pt`
+- `training_runs/recybat24_experiment6_corrected_100ep/weights/best.pt`
+
+From the repository root, launch the app:
+
+```powershell
 py -3.14 -m streamlit run .\app\app.py
 ```
 
@@ -86,7 +108,9 @@ Run the decision-engine tests with:
 py -3.14 .\app\test_decision_engine.py
 ```
 
-The app expects the model checkpoint files at the relative paths described in the application configuration. If you use a different Python or package environment, verify compatibility before running the application.
+The application automatically selects CUDA device 0 when PyTorch reports CUDA as available; otherwise it uses the CPU. The current live-camera implementation uses OpenCV's DirectShow capture backend, so its camera setup is Windows-oriented. Image upload and other application behavior may have different platform requirements.
+
+If you use a different Python or package environment, verify the PyTorch/Torchvision pairing and the remaining package compatibility before running the application.
 
 ## Important limitations
 
