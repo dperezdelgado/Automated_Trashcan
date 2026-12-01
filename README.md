@@ -69,7 +69,7 @@ Training scripts and dataset preparation utilities are maintained separately in 
 
 ## Requirements and setup
 
-The development environment used Python 3.14.7, Streamlit 1.67.0, Ultralytics 8.4.129, PyTorch 2.13.0+cu132, Torchvision 0.28.0+cu132, OpenCV 5.0.0.93, NumPy 2.5.4, and Pillow 13.0.0.
+The clean verification environment used Python 3.14.7, Streamlit 1.67.0, Ultralytics 8.4.129, PyTorch 2.15.0+cu132, Torchvision 0.29.2+cu132, OpenCV 5.0.0.93, NumPy 2.5.4, and Pillow 13.0.0.
 
 ### Installation order
 
@@ -77,6 +77,14 @@ PyTorch and Torchvision are intentionally not pinned in `requirements.txt`. Thei
 
 1. Create and activate a Python environment. The commands below use the project's Python 3.14 development environment.
 2. Install a compatible PyTorch and Torchvision pair using the [official PyTorch installation selector](https://pytorch.org/get-started/locally/). Select the options matching your system and run the command it provides.
+
+For a Windows, Python 3.14 environment with a compatible NVIDIA driver, the following CUDA 13.2 pair was successfully tested in the clean verification environment:
+
+```powershell
+python -m pip install "torch==2.15.0+cu132" "torchvision==0.29.2+cu132" --index-url https://download.pytorch.org/whl/cu132
+```
+
+Use the official selector for other platforms or hardware; do not assume this CUDA-specific command is appropriate for every machine.
 3. From the repository root, install the remaining project dependencies:
 
 ```powershell
@@ -101,6 +109,8 @@ From the repository root, launch the app:
 ```powershell
 py -3.14 -m streamlit run .\app\app.py
 ```
+
+The clean verification clone passed all 20 decision-engine tests, reported no broken pip requirements, launched the Streamlit interface, loaded both supplied checkpoints, and completed an image-inference smoke test. On the same sample image, its displayed detections matched the original application. This is a smoke test, not a comprehensive performance or regression evaluation.
 
 Run the decision-engine tests with:
 
