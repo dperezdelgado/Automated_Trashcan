@@ -37,7 +37,22 @@ The current application references these trained checkpoints:
 
 The general model was initialized from `yolo26n.pt` and trained for 100 epochs at 640px image size, batch size 8, using the SynWasteNet verified split.
 
-The battery model was fine-tuned for a further 100 epochs at 640px image size, batch size 8, using the corrected RecyBat24/SWiM3 hard-negative dataset. Its three classes are `cylindric`, `pouch`, and `prismatic`.
+The battery model was fine-tuned for a further 100 epochs at 640px image size, batch size 8, using the corrected RecyBat24/SWiM3 hard-negative dataset. Its three classes are `cylindric`, `pouch`, and `prismatic`. The training configuration initializes this run from the preceding SWiM3 hard-negative checkpoint rather than from scratch.
+
+### Validation results recorded for the current runs
+
+The following values are from the final epoch in each run's `results.csv`. They are validation metrics, not guarantees of real-world performance.
+
+| Metric | SynWasteNet general detector | RecyBat24 Experiment 6 battery detector |
+|---|---:|---:|
+| Precision | 78.69% | 97.02% |
+| Recall | 73.60% | 91.96% |
+| mAP50 | 79.63% | 93.82% |
+| mAP50-95 | 75.09% | 85.03% |
+
+The highest recorded mAP50-95 values in the respective training logs were 75.38% at epoch 87 for SynWasteNet and 88.15% at epoch 3 for RecyBat24 Experiment 6. These are peak logged validation metrics; the table above deliberately reports final-epoch values for a consistent comparison.
+
+The confusion matrices indicate that the general detector has more difficulty with glass and paper than with several other classes, and that organic and cloth have notable missed detections. The battery detector's normalized confusion matrix shows strong separation among its three battery-form classes, while still showing some background false detections. These observations are specific to the recorded validation evaluations and should not be interpreted as field-test results.
 
 The checkpoints are not included in this repository at this stage. See [DATASETS.md](DATASETS.md) for dataset provenance and redistribution notes.
 
